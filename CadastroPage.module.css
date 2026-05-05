@@ -1,0 +1,56 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  transition: all 0.25s;
+  position: relative; overflow: hidden;
+  animation: fadeIn 0.4s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; border-radius: 16px 16px 0 0;
+}
+
+.livre::before  { background: var(--success); }
+.ocupada::before { background: var(--error); }
+
+.card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+
+.num {
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 800;
+  letter-spacing: -0.05em; color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.livre .num { color: var(--text); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 100px;
+  margin-bottom: 1rem;
+}
+
+.livre .badge {
+  background: rgba(52,211,153,0.12);
+  border: 1px solid rgba(52,211,153,0.3);
+  color: var(--success);
+}
+.ocupada .badge {
+  background: rgba(248,113,113,0.10);
+  border: 1px solid rgba(248,113,113,0.25);
+  color: var(--error);
+}
+
+.info { font-size: 0.78rem; color: var(--muted); line-height: 1.8; }
+.info strong { color: var(--text); font-weight: 500; }
+.livre_msg { font-style: italic; }

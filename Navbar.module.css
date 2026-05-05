@@ -1,0 +1,79 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useVagas } from './useVagas';
+import VagaCard from './VagaCard';
+import styles from './VagasPage.module.css';
+
+const FILTROS = [
+  { label: 'Todas',       value: 'todas'   },
+  { label: 'Disponíveis', value: 'livre'   },
+  { label: 'Ocupadas',    value: 'ocupada' },
+];
+
+export default function VagasPage() {
+  const { vagas, recarregar, totais } = useVagas();
+  const [filtro, setFiltro] = useState('todas');
+
+  const entries = Object.entries(vagas).filter(([, dados]) => {
+    const status = dados ? 'ocupada' : 'livre';
+    return filtro === 'todas' || filtro === status;
+  });
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <div>
+          <h1>Mapa de Vagas</h1>
+          <p>Ocupação em tempo real do estacionamento.</p>
+        </div>
+        <div className={styles.headerActions}>
+          <button className={styles.btnRefresh} onClick={recarregar}>⟳ Atualizar</button>
+          <Link to="/cadastro" className={styles.btnPrimary}>+ Nova Reserva</Link>
+        </div>
+      </div>
+
+      {/* STATS */}
+      <div className={styles.stats}>
+        <div className={styles.stat}>
+          <div className={styles.statLabel}>Total</div>
+          <div className={`${styles.statValue} ${styles.total}`}>{totais.total}</div>
+        </div>
+        <div className={styles.stat}>
+          <div className={styles.statLabel}>Ocupadas</div>
+          <div className={`${styles.statValue} ${styles.ocupadas}`}>{totais.ocupadas}</div>
+        </div>
+        <div className={styles.stat}>
+          <div className={styles.statLabel}>Disponíveis</div>
+          <div className={`${styles.statValue} ${styles.livres}`}>{totais.livres}</div>
+        </div>
+      </div>
+
+      {/* FILTROS */}
+      <div className={styles.filtros}>
+        {FILTROS.map(f => (
+          <button
+            key={f.value}
+            className={`${styles.filtroBtn} ${filtro === f.value ? styles.ativo : ''}`}
+            onClick={() => setFiltro(f.value)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {/* GRID */}
+      <div className={styles.grid}>
+        {entries.length === 0 ? (
+          <div className={styles.empty}>
+            <div>🅿️</div>
+            <p>Nenhuma vaga encontrada para este filtro.</p>
+          </div>
+        ) : (
+          entries.map(([num, dados]) => (
+            <VagaCard key={num} num={num} dados={dados} />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

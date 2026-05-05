@@ -1,0 +1,31 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import styles from './Modal.module.css';
+
+export default function Modal({ dados, onClose }) {
+  const navigate = useNavigate();
+
+  function handleConcluir() {
+    onClose();
+    navigate('/vagas');
+  }
+
+  return (
+    <div className={styles.overlay}>
+      <div className={styles.modal}>
+        <div className={styles.icon}>✓</div>
+        <h2>Reserva Confirmada!</h2>
+        <p>Os dados foram salvos com sucesso no sistema.</p>
+        <div className={styles.details}>
+          <div className={styles.row}><span>Proprietário</span><span>{dados.nome}</span></div>
+          <div className={styles.row}><span>Veículo</span><span>{dados.modelo} · {dados.cor}</span></div>
+          <div className={styles.row}><span>Placa</span><span>{dados.placa}</span></div>
+          <div className={styles.row}><span>Apto / Bloco</span><span>{dados.apartamento} / {dados.bloco}</span></div>
+          <div className={styles.row}><span>Vaga</span><span>Nº {String(dados.vaga).padStart(2,'0')}</span></div>
+          <div className={styles.row}><span>Data / Hora</span><span>{dados.dataHora}</span></div>
+        </div>
+        <button className={styles.btn} onClick={handleConcluir}>Ver Vagas →</button>
+      </div>
+    </div>
+  );
+}

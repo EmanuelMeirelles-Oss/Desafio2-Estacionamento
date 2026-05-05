@@ -1,0 +1,160 @@
+import React, { useState } from 'react';
+import { useVagas } from './useVagas';
+import VagaSelector from './VagaSelector';
+import Modal from './Modal';
+import styles from './CadastroPage.module.css';
+
+const BLOCOS = ['A', 'B', 'C', 'D'];
+
+function validarPlaca(p) {
+  return /^[A-Za-z]{3}-?\d{4}$/.test(p) || /^[A-Za-z]{3}\d[A-Za-z]\d{2}$/.test(p);
+}
+
+export default function CadastroPage() {
+  const { vagas, salvarReserva } = useVagas();
+
+  const [form, setForm] = useState({
+    placa: '', nome: '', apartamento: '', bloco: '',
+    modelo: '', cor: '', vaga: '',
+  });
+
+  const [erros, setErros]       = useState({});
+  const [modalDados, setModal]  = useState(null);
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm(f => ({ ...f, [name]: value }));
+    setErros(e => ({ ...e, [name]: '' }));
+  }
+
+  function handleVaga(num) {
+    setForm(f => ({ ...f, vaga: num }));
+    setErros(e => ({ ...e, vaga: '' }));
+  }
+
+  function validar() {
+    const e = {};
+    if (!form.nome.trim())              e.nome         = 'Campo obrigatório';
+    if (!form.apartamento.trim())       e.apartamento  = 'Campo obrigatório';
+    if (!form.bloco)                    e.bloco        = 'Selecione um bloco';
+    if (!validarPlaca(form.placa))      e.placa        = 'Placa inválida (ex: ABC-1234)';
+    if (!form.modelo.trim())            e.modelo       = 'Campo obrigatório';
+    if (!form.cor.trim())               e.cor          = 'Campo obrigatório';
+    if (!form.vaga)                     e.vaga         = 'Selecione uma vaga disponível';
+    else if (vagas[form.vaga] !== null) e.vaga         = 'Esta vaga está ocupada';
+    return e;
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const errosValidados = validar();
+    if (Object.keys(errosValidados).length > 0) {
+      setErros(errosValidados);
+      return;
+    }
+
+    const dados = {
+      ...form,
+      placa:   form.placa.toUpperCase(),
+      dataHora: new Date().toLocaleString('pt-BR'),
+    };
+
+    console.log('=== NOVA RESERVA DE VAGA ===', dados);
+    salvarReserva(dados);
+    setModal(dados);
+    setForm({ placa:'', nome:'', apartamento:'', bloco:'', modelo:'', cor:'', vaga:'' });
+  }
+
+  function handleLimpar() {
+    setForm({ placa:'', nome:'', apartamento:'', bloco:'', modelo:'', cor:'', vaga:'' });
+    setErros({});
+  }
+
+  return (
+    <main className={styles.main}>
+      <div className={styles.card}>
+        <div className={styles.header}>
+          <span className={styles.badge}>🚗 Nova reserva</span>
+          <h1>Cadastro de Vaga</h1>
+          <p>Preencha os dados do veículo e selecione uma vaga disponível.</p>
+        </div>
+
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+
+          <p className={styles.sectionLabel}>Dados do Proprietário</p>
+          <div className={styles.grid2}>
+            <Field label="Nome completo *" error={erros.nome}>
+              <input name="nome" value={form.nome} onChange={handleChange}
+                placeholder="Ex: João da Silva"
+                className={erros.nome ? styles.inputError : ''} />
+            </Field>
+            <Field label="Número do Apartamento *" error={erros.apartamento}>
+              <input name="apartamento" value={form.apartamento} onChange={handleChange}
+                placeholder="Ex: 302"
+                className={erros.apartamento ? styles.inputError : ''} />
+            </Field>
+          </div>
+          <div className={styles.grid1}>
+            <Field label="Bloco *" error={erros.bloco}>
+              <select name="bloco" value={form.bloco} onChange={handleChange}
+                className={erros.bloco ? styles.inputError : ''}>
+                <option value="">Selecione o bloco</option>
+                {BLOCOS.map(b => <option key={b}>{b}</option>)}
+              </select>
+            </Field>
+          </div>
+
+          <p className={styles.sectionLabel}>Dados do Veículo</p>
+          <div className={styles.grid3}>
+            <Field label="Placa *" error={erros.placa}>
+              <input name="placa" value={form.placa} onChange={handleChange}
+                placeholder="ABC-1234" maxLength={8}
+                className={erros.placa ? styles.inputError : ''} />
+            </Field>
+            <Field label="Modelo *" error={erros.modelo}>
+              <input name="modelo" value={form.modelo} onChange={handleChange}
+                placeholder="Ex: Civic"
+                className={erros.modelo ? styles.inputError : ''} />
+            </Field>
+            <Field label="Cor *" error={erros.cor}>
+              <input name="cor" value={form.cor} onChange={handleChange}
+                placeholder="Ex: Prata"
+                className={erros.cor ? styles.inputError : ''} />
+            </Field>
+          </div>
+
+          <p className={styles.sectionLabel}>Selecionar Vaga</p>
+          <VagaSelector
+            vagas={vagas}
+            vagaSelecionada={form.vaga}
+            onSelect={handleVaga}
+            erro={erros.vaga}
+          />
+
+          <div className={styles.actions}>
+            <button type="button" className={styles.btnSecondary} onClick={handleLimpar}>
+              Limpar
+            </button>
+            <button type="submit" className={styles.btnPrimary}>
+              Salvar Reserva →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {modalDados && (
+        <Modal dados={modalDados} onClose={() => setModal(null)} />
+      )}
+    </main>
+  );
+}
+
+function Field({ label, error, children }) {
+  return (
+    <div className={styles.field}>
+      <label>{label}</label>
+      {children}
+      {error && <span className={styles.fieldError}>⚠ {error}</span>}
+    </div>
+  );
+}
